@@ -1,0 +1,31 @@
+from collections import deque
+
+def solve_water_jug(cap_a=3, cap_b=5, target=4):
+    # Queue stores: (current_state, path_taken)
+    queue = deque([((0, 0), [(0, 0)])])
+    visited = {(0, 0)}
+
+    while queue:
+        (a, b), path = queue.popleft()
+
+        if a == target or b == target:
+            return path
+
+        # Generate all 6 possible next states
+        next_states = [
+            (cap_a, b), (a, cap_b),  # Fill A, Fill B
+            (0, b), (a, 0),          # Empty A, Empty B
+            (a - min(a, cap_b - b), b + min(a, cap_b - b)),  # Pour A -> B
+            (a + min(b, cap_a - a), b - min(b, cap_a - a))   # Pour B -> A
+        ]
+
+        for state in next_states:
+            if state not in visited:
+                visited.add(state)
+                queue.append((state, path + [state]))
+
+# Run for 3L and 5L jugs measuring 4L
+path = solve_water_jug(3, 5, 4)
+
+print("Shortest sequence of states (3L Jug, 5L Jug):")
+print(" -> ".join(f"({a}L, {b}L)" for a, b in path))
